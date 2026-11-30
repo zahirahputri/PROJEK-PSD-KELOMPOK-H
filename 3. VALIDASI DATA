@@ -1,0 +1,172 @@
+# TAHAP 3: VALIDASI DATA 
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from IPython.display import display
+from google.colab import files   
+import io
+
+pd.set_option('display.max_columns', None)
+pd.set_option('display.width', 150)
+
+
+# 1. Membaca data mentah 
+upload = files.upload()
+nama_file = list(upload.keys())[0]
+
+raw = pd.read_excel(io.BytesIO(upload[nama_file]), header=None, dtype=str)
+print('File dibaca:', nama_file)
+print('Dimensi data mentah:', raw.shape)
+display(raw.head())
+display(raw.tail())
+
+
+# 2. Struktur file 
+# Baris data = baris yang kolom pertamanya (Temperature) berupa angka
+bukan_data = ~raw[0].str.strip().str.fullmatch(r'\d+(\.\d+)?', na=False)
+print('\nJumlah baris non-data:', bukan_data.sum())
+print('Nomor baris di Excel :', list(raw.index[bukan_data] + 1))
+display(raw[bukan_data])
+
+# Nama kolom diambil dari baris header pertama
+header_mentah = list(raw.iloc[1])
+print('\nNama kolom mentah:', [repr(c) for c in header_mentah])
+kolom_bermasalah = [c for c in header_mentah if c != c.strip()]
+print('Kolom dengan spasi berlebih:', kolom_bermasalah)
+
+# Buang baris non-data, rapikan nama kolom (data mentah 'raw' tidak diubah)
+data = raw.loc[~bukan_data].copy()
+data.columns = [c.strip() for c in header_mentah]
+print('\nDimensi setelah baris non-data dikeluarkan:', data.shape)
+display(data.head())
+
+# 3. Kelengkapan data (missing value) 
+mv = data.isna().sum()
+print('\nMissing value per kolom:')
+print(mv)
+print('Total missing value:', int(mv.sum()))
+
+# 4. Kesesuaian tipe data 
+fitur_num = ['Temperature', 'RH', 'Ws', 'Rain', 'FFMC', 'DMC', 'DC', 'ISI', 'BUI', 'FWI']
+
+hasil = []
+for c in fitur_num:
+    konversi = pd.to_numeric(data[c], errors='coerce')
+    gagal = data.loc[konversi.isna(), c]
+    hasil.append({'kolom': c, 'tipe_saat_ini': str(data[c].dtype),
+                  'gagal_konversi': len(gagal), 'contoh_nilai_gagal': list(gagal.unique())})
+print('\nCek konversi tipe data:')
+display(pd.DataFrame(hasil))
+
+gagal_dc = pd.to_numeric(data['DC'], errors='coerce').isna()
+idx = data.index[gagal_dc][0]
+print('Nomor baris di Excel:', idx + 1)
+display(data.loc[idx - 2: idx + 2])
+
+# 5. Data duplikat 
+print('\nDuplikat (seluruh kolom):', data.duplicated().sum())
+print('Duplikat (hanya 10 fitur):', data.duplicated(subset=fitur_num).sum())
+
+# 6. Nilai tidak wajar dan kesesuaian dengan deskripsi variabel
+# 6a. Cek aturan umum (definisi variabel): RH 0-100, tidak ada nilai negatif, FFMC <= 101
+num = data.copy()
+for c in fitur_num:
+    num[c] = pd.to_numeric(num[c], errors='coerce')
+
+aturan = {
+    'Temperature': (-50, 60), 'RH': (0, 100), 'Ws': (0, np.inf), 'Rain': (0, np.inf),
+    'FFMC': (0, 101), 'DMC': (0, np.inf), 'DC': (0, np.inf),
+    'ISI': (0, np.inf), 'BUI': (0, np.inf), 'FWI': (0, np.inf)
+}
+cek = []
+for c, (lo, hi) in aturan.items():
+    s = num[c].dropna()
+    cek.append({'variabel': c, 'min': s.min(), 'max': s.max(),
+                'rentang_wajar': f'{lo} s.d. {hi}',
+                'melanggar': int(((s < lo) | (s > hi)).sum())})
+print('\n6a. Cek aturan umum:')
+display(pd.DataFrame(cek))
+
+# 6b. Cek kesesuaian dengan rentang pada deskripsi variabel dataset (UCI, "Additional Variable Information")
+deskripsi = {
+    'Temperature': (22, 42), 'RH': (21, 90), 'Ws': (6, 29), 'Rain': (0, 16.8),
+    'FFMC': (28.6, 92.5), 'DMC': (1.1, 65.9), 'DC': (7, 220.4),
+    'ISI': (0, 18.5), 'BUI': (1.1, 68), 'FWI': (0, 31.1)
+}
+cek2 = []
+for c, (lo, hi) in deskripsi.items():
+    s_ = num[c].dropna()
+    luar = s_[(s_ < lo) | (s_ > hi)]
+    cek2.append({'variabel': c, 'min_data': s_.min(), 'max_data': s_.max(),
+                 'rentang_deskripsi': f'{lo} s.d. {hi}', 'di_luar_rentang': len(luar),
+                 'nilai_di_luar': sorted(luar.unique().tolist())})
+print('\n6b. Cek terhadap rentang pada deskripsi variabel UCI:')
+display(pd.DataFrame(cek2))
+
+# Pencilan (outlier) dengan aturan IQR. Pencilan tidak otomatis salah.
+rows = []
+for c in fitur_num:
+    s = num[c].dropna()
+    q1, q3 = s.quantile([0.25, 0.75]); iqr = q3 - q1
+    low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    rows.append({'variabel': c, 'batas_bawah': round(low, 2), 'batas_atas': round(high, 2),
+                 'jumlah_outlier': int(((s < low) | (s > high)).sum())})
+print('\nOutlier (IQR):')
+display(pd.DataFrame(rows))
+
+fig, axes = plt.subplots(2, 5, figsize=(16, 6))
+for ax, c in zip(axes.ravel(), fitur_num):
+    sns.boxplot(y=num[c], ax=ax, color='skyblue')
+    ax.set_title(c)
+    ax.set_ylabel('')
+plt.suptitle('Boxplot Fitur Numerik (Pengecekan Outlier)', y=1.02)
+plt.tight_layout()
+plt.show()
+
+# 7. Konsistensi kategori (variabel target)
+print('\nNilai mentah kolom Classes (termasuk spasi):')
+print(data['Classes'].map(repr).value_counts())
+print('\nSetelah spasi dirapikan:')
+print(data['Classes'].str.strip().value_counts(dropna=False))
+
+# 8. Distribusi kelas target 
+kelas = data['Classes'].str.strip()
+dist = kelas.value_counts()
+print('\nDistribusi kelas:')
+print(pd.DataFrame({'jumlah': dist, 'persen': (dist / dist.sum() * 100).round(1)}))
+
+plt.figure(figsize=(5, 4))
+dist.plot(kind='bar', color=['tomato', 'seagreen'])
+plt.title('Distribusi Kelas Target')
+plt.xlabel(''); plt.xticks(rotation=0)
+plt.tight_layout(); plt.show()
+
+# 9. Kewajaran hubungan antar variabel 
+num['kelas'] = kelas
+print('\nRata-rata beberapa fitur per kelas (sanity check):')
+print(num.groupby('kelas')[['Temperature', 'RH', 'Rain', 'FFMC', 'ISI', 'FWI']].mean().round(1))
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(num[fitur_num].corr(), annot=True, fmt='.2f', cmap='coolwarm', center=0)
+plt.title('Korelasi Antar Fitur')
+plt.show()
+
+# 10. Ringkasan hasil validasi dan tindakan untuk Tahap 4 
+ringkasan = pd.DataFrame([
+    ['Baris non-data di dalam sheet', '5 baris (2 judul wilayah, 2 header, 1 baris kosong)', 'Buang baris tersebut'],
+    ['Nama kolom ada spasi berlebih', "' RH', ' Ws', 'Rain ', 'Classes  '", 'Rapikan dengan str.strip()'],
+    ['Tipe data', 'Semua kolom bertipe teks', 'Konversi 10 fitur ke numerik'],
+    ['Nilai gagal konversi', "1 nilai: DC = '14.6 9' (baris Excel ke-171)", 'Perbaiki menjadi DC = 14.6, lalu konversi'],
+    ['Missing value', '0', 'Tidak perlu tindakan'],
+    ['Variasi penulisan label', "'fire', 'fire ', 'fire   ', 'not fire   ' dan lainnya", 'Strip spasi; encode fire=1, not fire=0'],
+    ['Duplikat', '0', 'Tidak perlu tindakan'],
+    ['Nilai di luar rentang wajar (aturan umum)', '0', 'Tidak perlu tindakan'],
+    ['Kesesuaian dengan deskripsi variabel (UCI)', '14 nilai sedikit di luar rentang tertulis (FFMC 9, DMC 3, DC 1, ISI 1); masih valid secara fisik', 'Dipertahankan; dicatat di laporan'],
+    ['Outlier (IQR)', 'Terbanyak di Rain; masih wajar secara fisik', 'Dipertahankan'],
+    ['Ketidakseimbangan kelas', 'fire 138 vs not fire 106: seimbang', 'Tidak perlu penyeimbangan; gunakan stratify saat split'],
+    ['Multikolinearitas dan potensi dominasi FWI/ISI/FFMC', 'Beberapa indeks berkorelasi sangat tinggi', 'Bahas di Feature Selection']
+], columns=['Aspek yang diperiksa', 'Hasil temuan', 'Tindakan untuk Tahap 4'])
+print('\n===== RINGKASAN VALIDASI =====')
+display(ringkasan)
