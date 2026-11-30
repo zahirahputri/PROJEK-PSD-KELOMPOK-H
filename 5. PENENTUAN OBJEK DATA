@@ -1,0 +1,86 @@
+# TAHAP 5: FEATURE SELECTION
+from sklearn.model_selection import train_test_split
+from sklearn.feature_selection import mutual_info_classif
+from sklearn.ensemble import RandomForestClassifier
+
+# Label: fire = 1 (kelas positif), not fire = 0 (kelas negatif)
+y = df_clean['Classes'].map({'fire': 1, 'not fire': 0})
+assert y.isna().sum() == 0, "Ada label yang tidak terpetakan"
+
+X_all = df_clean[fitur_num]
+
+# Split SEBELUM analisis fitur agar data uji tidak ikut dipakai
+X_train, X_test, y_train, y_test = train_test_split(
+    X_all, y, test_size=0.2, random_state=42, stratify=y
+)
+print("Data latih:", X_train.shape, "| Data uji:", X_test.shape)
+print("Proporsi fire -> latih:", round(y_train.mean(), 3), "| uji:", round(y_test.mean(), 3))
+
+korelasi = X_train.corrwith(y_train)
+mi = pd.Series(mutual_info_classif(X_train, y_train, random_state=42), index=fitur_num)
+rf = RandomForestClassifier(random_state=42).fit(X_train, y_train)
+imp = pd.Series(rf.feature_importances_, index=fitur_num)
+
+relevansi = pd.DataFrame({
+    'Korelasi_target': korelasi.round(3),
+    'Mutual_info': mi.round(3),
+    'RF_importance': imp.round(3)
+}).sort_values('Mutual_info', ascending=False)
+
+print("Relevansi fitur terhadap target (data latih):")
+display(relevansi)
+
+relevansi['Mutual_info'].sort_values().plot(kind='barh', color='steelblue', figsize=(7, 4))
+plt.title('Mutual Information Fitur terhadap Target (Data Latih)')
+plt.tight_layout(); plt.show()
+
+# Multikolinearitas
+korelasi_antar = X_train.corr()
+plt.figure(figsize=(9, 7))
+sns.heatmap(korelasi_antar, annot=True, fmt='.2f', cmap='coolwarm', center=0)
+plt.title('Korelasi Antar Fitur (Data Latih)')
+plt.show()
+
+pasangan = [(a, b, round(korelasi_antar.loc[a, b], 2))
+            for i, a in enumerate(korelasi_antar.columns)
+            for b in korelasi_antar.columns[i + 1:]
+            if abs(korelasi_antar.loc[a, b]) > 0.85]
+print("Pasangan fitur dengan |r| > 0.85:")
+display(pd.DataFrame(pasangan, columns=['Fitur_1', 'Fitur_2', 'r']))
+
+# Kedekatan FWI dengan target (indikasi risiko leakage) -- DATA LATIH SAJA
+tabel_fwi = pd.crosstab(y_train.map({1: 'fire', 0: 'not fire'}).rename('Classes'),
+                        pd.cut(X_train['FWI'], [-1, 0.5, 1, 2, 5, 100]))
+print("FWI vs kelas target (data latih):")
+display(tabel_fwi)
+
+fitur_dikeluarkan = {
+    'FWI': 'Indeks turunan dari ISI dan BUI; hampir memisahkan kelas (risiko leakage) dan redundan',
+    'BUI': 'Turunan dari DMC dan DC; korelasi sangat tinggi (multikolinearitas)',
+    'Classes': 'Variabel target, tidak boleh dipakai sebagai fitur'
+}
+fitur_terpilih = [f for f in fitur_num if f not in fitur_dikeluarkan]
+
+assert 'Classes' not in fitur_terpilih   # target tidak boleh jadi fitur
+
+X_train_sel = X_train[fitur_terpilih].copy()
+X_test_sel = X_test[fitur_terpilih].copy()
+
+print("Fitur digunakan  (", len(fitur_terpilih), "):", fitur_terpilih)
+print("Fitur dikeluarkan:", list(fitur_dikeluarkan))
+print(X_train_sel.shape, X_test_sel.shape)
+
+# Alasan khusus untuk fitur yang dipertahankan
+alasan_khusus = {
+    'Ws': 'Relevansi terhadap target lemah, tetapi dipertahankan karena komponen fisik penyebaran api dan bahan hitung ISI',
+}
+ringkasan_fs = pd.DataFrame({
+    'Variabel': fitur_num,
+    'Korelasi_target': korelasi.reindex(fitur_num).round(3).values,
+    'Mutual_info': mi.reindex(fitur_num).round(3).values,
+    'Status': ['Dikeluarkan' if f in fitur_dikeluarkan else 'Digunakan' for f in fitur_num],
+    'Alasan': [fitur_dikeluarkan.get(f, alasan_khusus.get(f, 'Relevan terhadap target dan tidak redundan'))
+               for f in fitur_num]
+})
+print("\n===== RINGKASAN FEATURE SELECTION =====")
+display(ringkasan_fs)
