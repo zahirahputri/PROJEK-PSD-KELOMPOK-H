@@ -66,27 +66,27 @@ Setiap anggota memiliki minimal satu pekerjaan yang jelas, dan kontribusinya dap
 
 | No | Tahapan | Penanggung Jawab | Bukti Kontribusi (link commit) |
 |---|---|---|---|
-| 1 | Perumusan Tujuan dan Pengumpulan Data | Utami | _(diisi setelah commit)_ |
-| 2 | Penelaahan Data (*Data Understanding*) | Nanay | _(diisi setelah commit)_ |
-| 3 | Validasi Data (*Data Validation*) | Zahira | _(diisi setelah commit)_ |
-| 4 | Pembersihan Data (*Data Cleaning*) | Hanna | _(diisi setelah commit)_ |
-| 5 | Penentuan Objek Data (*Feature Selection*) | Zahira | _(diisi setelah commit)_ |
-| 6 | Mengonstruksi Data (*Feature Construction and Transformation*) | Hanna | _(diisi setelah commit)_ |
-| 7 | Penentuan Label Data (*Target Label Definition*) | Utami | _(diisi setelah commit)_ |
-| 8 | Pemodelan Data (*Modeling*) | Zahira | _(diisi setelah commit)_ |
-| 9 | Evaluasi Pemodelan dan Proyek Data Science | Nanay | _(diisi setelah commit)_ |
+| 1 | Perumusan Tujuan dan Pengumpulan Data | Utami | _https://colab.research.google.com/drive/1RCNRC-N31l2ii7_k59eTqoRHr2maXHhz?usp=sharing_ |
+| 2 | Penelaahan Data (*Data Understanding*) | Nanay | _https://colab.research.google.com/drive/1lP1jJ7z7rfjx0Lkqrzb8VK4yP-4HxVr0?usp=sharing_ |
+| 3 | Validasi Data (*Data Validation*) | Zahira | _https://colab.research.google.com/github/zahirahputri/PROJEK-PSD-KELOMPOK-H/blob/main/3.%20VALIDITAS_DATA.ipynb_ |
+| 4 | Pembersihan Data (*Data Cleaning*) | Hanna | _https://colab.research.google.com/drive/10tnzRVd_Lj7jCsYcncg8NCDpRtrqj5ki?usp=sharing_ |
+| 5 | Penentuan Objek Data (*Feature Selection*) | Zahira | _https://colab.research.google.com/drive/10leWQghq-H1zYKaXhGDl4I6GGQcZIMBv?usp=sharing_ |
+| 6 | Mengonstruksi Data (*Feature Construction and Transformation*) | Hanna | _https://colab.research.google.com/drive/1bg0_mWTVe3G5TAJXMY-CepULSO_J5OXJ?usp=sharing_ |
+| 7 | Penentuan Label Data (*Target Label Definition*) | Utami | _https://colab.research.google.com/drive/1F5lDmorhThvUz6L-uR5HkOGHJ1jbPwxK?usp=sharing_ |
+| 8 | Pemodelan Data (*Modeling*) | Zahira | _https://colab.research.google.com/drive/1WizLKB6loXXJl-8z0G3ubWf0fasvUVVJ?usp=sharing_ |
+| 9 | Evaluasi Pemodelan dan Proyek Data Science | Nanay | _https://colab.research.google.com/drive/1QO_eGPrqeMm1SxqRezmlxdmdKUaa8Do9?usp=sharing_ |
 
 ### 3.2 Penyusunan Laporan
 
 | Bagian Laporan | Penanggung Jawab | Bukti Kontribusi (link commit) |
 |---|---|---|
-| BAB I Pendahuluan | Hanna | _(diisi setelah commit)_ |
-| BAB II Tinjauan Pustaka | Nanay | _(diisi setelah commit)_ |
-| BAB III Metodologi Penelitian | Zahira | _(diisi setelah commit)_ |
-| BAB IV Hasil dan Pembahasan | Utami | _(diisi setelah commit)_ |
-| BAB V Kesimpulan dan Saran | Hanna | _(diisi setelah commit)_ |
-| Daftar Pustaka | Nanay | _(diisi setelah commit)_ |
-| Lampiran | Zahira | _(diisi setelah commit)_ |
+| BAB I Pendahuluan | Hanna | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
+| BAB II Tinjauan Pustaka | Nanay | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
+| BAB III Metodologi Penelitian | Zahira | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
+| BAB IV Hasil dan Pembahasan | Utami | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
+| BAB V Kesimpulan dan Saran | Hanna | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
+| Daftar Pustaka | Nanay | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
+| Lampiran | Zahira | __ |
 
 ### 3.3 Ringkasan Beban Kerja
 
@@ -103,10 +103,9 @@ Setiap anggota memiliki minimal satu pekerjaan yang jelas, dan kontribusinya dap
 PROJEK-PSD-KELOMPOK-H/
 ├── README.md
 ├── Algerian_forest_fires_dataset_UPDATE.csv
-├── <nama_notebook>.ipynb          # kode, output, visualisasi, evaluasi (MENYUSUL)
-├── <Laporan_Proyek>.pdf           # laporan BAB I-V, Daftar Pustaka, Lampiran (MENYUSUL)
-├── <Slide_Presentasi>.pdf         # maksimal 20 slide (PDF/PPTX) (MENYUSUL)
-└── requirements.txt               # daftar library Python (MENYUSUL)
+├── https://colab.research.google.com/drive/1QO_eGPrqeMm1SxqRezmlxdmdKUaa8Do9?usp=sharing          # kode, output, visualisasi, evaluasi (MENYUSUL)
+├── https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU           # laporan BAB I-V, Daftar Pustaka, Lampiran (MENYUSUL)       
+└── https://canva.link/1zgknpdu2tdfowp
 ```
 
 ## 5. Petunjuk Menjalankan Notebook
