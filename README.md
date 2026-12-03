@@ -50,9 +50,9 @@ pemilihan dan transformasi fitur, pemodelan, evaluasi, serta interpretasi hasil.
 
 | No | Nama | NIM | GitHub |
 |---|---|---|---|
-| 1 | Sri Utami Desi Setyawati | K1D025068 | `@utami.ds` |
+| 1 | Sri Utami Desi Setyawati | K1D025068 | `@sriutamids` |
 | 2 | Zahirah Putri Ramadhana | K1D025070 | `@zahirahputri` |
-| 3 | Hanna Allyaardana | K1D025072 | `@hanna` |
+| 3 | Hanna Allyaardana | K1D025072 | `@hanna072` |
 | 4 | Nisrinaya Aprilla | K1D025074 | `@nisrinayaaprilla` |
 
 **Kelompok:** H
@@ -86,7 +86,7 @@ Setiap anggota memiliki minimal satu pekerjaan yang jelas, dan kontribusinya dap
 | BAB IV Hasil dan Pembahasan | Utami | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
 | BAB V Kesimpulan dan Saran | Hanna | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
 | Daftar Pustaka | Nanay | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
-| Lampiran | Zahira | __ |
+| Lampiran | Zahira | _https://1drv.ms/w/c/394D9802789CF7C5/IQDDLLQyNqPuQ5gTAhiOXm7DAUH8MFYrdkFq3M_mTNbgpXU_ |
 
 ### 3.3 Ringkasan Beban Kerja
 
